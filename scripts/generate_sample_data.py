@@ -1,5 +1,4 @@
-﻿import math
-from pathlib import Path
+﻿from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -43,11 +42,20 @@ def main():
     data_dir = Path(__file__).resolve().parents[1] / 'data'
     data_dir.mkdir(parents=True, exist_ok=True)
 
+    # Keep legacy symbols for earlier scripts, and extend to 30 assets for factor workflow.
     assets = [
         ('asset_a', 42, 0.00025, 0.015),
         ('asset_b', 7, 0.00015, 0.018),
         ('asset_c', 99, 0.00035, 0.013),
     ]
+
+    rng = np.random.default_rng(20260506)
+    for i in range(1, 31):
+        symbol = f'asset_{i:02d}'
+        seed = int(rng.integers(1, 1_000_000))
+        drift = float(rng.uniform(0.00005, 0.00040))
+        vol = float(rng.uniform(0.010, 0.022))
+        assets.append((symbol, seed, drift, vol))
 
     for symbol, seed, drift, vol in assets:
         df = generate_ohlcv(symbol=symbol, seed=seed, drift=drift, vol=vol)
